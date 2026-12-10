@@ -1,0 +1,35 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+df = pd.read_csv("customer_feedback.csv")
+
+print(df.head())
+
+print(df.isnull().sum())
+
+df = df.fillna(df.median(numeric_only=True))
+
+Q1 = df["Response_Time_Min"].quantile(0.25)
+Q3 = df["Response_Time_Min"].quantile(0.75)
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+plt.boxplot(df["Response_Time_Min"])
+plt.title("Before Outlier Treatment")
+plt.show()
+
+df["Response_Time_Min"] = df["Response_Time_Min"].clip(lower, upper)
+
+plt.boxplot(df["Response_Time_Min"])
+plt.title("After Outlier Treatment")
+plt.show()
+
+df["Transformed_Time"] = np.log1p(df["Response_Time_Min"])
+
+print(df.head())
+
+print("Missing values after treatment: ")
+print(df.isnull().sum())

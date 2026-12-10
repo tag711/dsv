@@ -1,0 +1,24 @@
+import pandas as pd
+
+df = pd.read_csv("sales.csv")
+print("Original Dataset:\n", df.head())
+
+print("\nMissing Values:\n", df.isnull().sum())
+print("\nDuplicate Rows:", df.duplicated().sum())
+
+df = df.dropna(subset=["Item Category", "Item Price (USD)"])
+df = df.drop_duplicates()
+
+print("\nMissing Values After:\n", df.isnull().sum())
+print("Duplicates After:", df.duplicated().sum())
+
+print("\nGrouped Summary Statistics:\n")
+print(df.groupby("Item Category")["Item Price (USD)"].agg(
+    ["mean", "median", "min", "max", "std"]))
+
+print("\nPrice List for Each Category:\n")
+print(df.groupby("Item Category")["Item Price (USD)"].apply(list).to_string())
+
+for category in ["Electronics", "Clothing", "Books", "Toys"]:
+    print("\nCategory Details of", category, ":\n")
+    print(df[df["Item Category"] == category]["Item Price (USD)"].describe())

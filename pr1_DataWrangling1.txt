@@ -1,0 +1,21 @@
+import pandas as pd
+
+df = pd.read_csv("student_data.csv")
+
+print(df.head())
+
+print(df.isnull().sum())
+
+print(df.describe())
+
+print(df.dtypes)
+print("Shape:", df.shape)
+
+df["Age"] = df["Age"].fillna(df["Age"].median())
+df["Attendance"] = df["Attendance"].fillna(df["Attendance"].median())
+
+df_encoded = pd.get_dummies(
+    df, columns=["Gender", "Fee_Paid"], dtype=int
+)
+
+print(df_encoded.head())

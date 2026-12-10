@@ -1,0 +1,30 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("nycflights.csv")
+print("Original Dataset:\n", df.head())
+
+# 1. Boxplot - Departure Delay by Airline
+plt.figure(figsize=(12, 5))
+sns.boxplot(data=df, x="carrier", y="dep_delay")
+plt.title("Departure Delay by Airline Carrier")
+plt.xlabel("Airline Carrier")
+plt.ylabel("Departure Delay (minutes)")
+plt.show()
+
+# Scatter Plot - Flight Distance vs Arrival Delay
+sns.scatterplot(data=df, x="distance", y="arr_delay")
+plt.title("Flight Distance vs Arrival Delay")
+plt.xlabel("Distance (miles)")
+plt.ylabel("Arrival Delay (minutes)")
+plt.show()
+
+# 2. Histogram - Distribution of Flight Distances
+plt.hist(df["distance"], bins=20, edgecolor="black")
+plt.title("Distribution of Flight Distances")
+plt.xlabel("Distance (miles)")
+plt.ylabel("Frequency")
+plt.show()
+
+print("\nFlight Distance Statistics:\n", df["distance"].describe())

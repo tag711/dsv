@@ -1,0 +1,25 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("nycflights.csv")
+print("Original Dataset:\n", df.head())
+
+# Create delay status column
+df["delay_status"] = df["dep_delay"].apply(
+    lambda x: "On Time" if x <= 0 else "Delayed"
+)
+
+print(df[["carrier", "dep_delay", "delay_status"]].head(10))
+
+# Grouped Boxplot
+plt.figure(figsize=(12, 5))
+
+sns.boxplot(data=df, x="carrier", y="dep_delay",
+            hue="delay_status", palette="Set2")
+
+plt.title("Departure Delay by Airline and Delay Status")
+plt.xlabel("Airline Carrier")
+plt.ylabel("Departure Delay (minutes)")
+plt.legend(title="Delay Status")
+plt.show()

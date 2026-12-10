@@ -1,0 +1,43 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("auto-mpg.csv")
+print("Original Dataset:\n", df.head())
+
+df["horsepower"] = pd.to_numeric(df["horsepower"], errors="coerce")
+df.info()
+
+num_cols = ["mpg", "cylinders", "displacement", "horsepower",
+            "weight", "acceleration", "model year"]
+
+print("\nNumeric Features:", num_cols)
+print("Nominal Features:", ["origin", "car name"])
+print("Ordinal Features: None")
+
+for col in num_cols:
+    plt.hist(df[col].dropna(), bins=15, color="skyblue", edgecolor="black")
+    plt.title("Histogram - " + col)
+    plt.xlabel(col)
+    plt.ylabel("Frequency")
+    plt.show()
+
+for col in num_cols:
+    sns.boxplot(data=df, y=col, color="lightgreen")
+    plt.title("Boxplot - " + col)
+    plt.ylabel(col)
+    plt.show()
+
+for col in num_cols:
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+    IQR = Q3 - Q1
+
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    outliers = df[(df[col] < lower) | (df[col] > upper)][col]
+
+    print("\nFeature:", col)
+    print("Number of Outliers:", len(outliers))
+    print("Outliers:", outliers.tolist())
