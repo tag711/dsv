@@ -1,0 +1,113 @@
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import mean_squared_error, accuracy_score
+
+df = pd.read_csv("AirQualityUCI.csv", sep=";", decimal=",")
+print("Original Data:\n", df.head())
+
+# 1. Data Cleaning
+df = df.dropna(axis=1, how="all")
+df = df.dropna(how="all")
+
+print("Missing Values Before:\n", df.isnull().sum())
+print("Duplicates Before:", df.duplicated().sum())
+
+df = df.drop_duplicates()
+df = df.select_dtypes(include="number")
+
+# 2. Error Correcting
+print("Invalid Values:\n", (df == -200).sum())
+df = df.replace(-200, float("nan"))
+df = df.fillna(df.median())
+
+print("Missing Values After:\n", df.isnull().sum())
+print("Duplicates After:", df.duplicated().sum())
+print("Invalid Values After:", (df == -200).sum().sum())
+
+# 3. Data Integration
+df1 = df[["CO(GT)", "T", "RH"]]
+df2 = df[["NO2(GT)", "NOx(GT)"]]
+
+df = pd.merge(df1, df2, left_index=True, right_index=True)
+
+print("Integrated Data:\n", df.head())
+print("Integrated Shape:", df.shape)
+
+# Separate input and target
+X = df.drop(columns=["CO(GT)"])
+y = df["CO(GT)"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4. Data Transformation
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+print("Transformed Data:\n", X_train[:5])
+
+# 5. Data Model Building
+model = LinearRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print("Training Size:", X_train.shape)
+print("Testing Size:", X_test.shape)
+print("RMSE:", mean_squared_error(y_test, y_pred) ** 0.5)
+
+df = pd.read_csv("heart.csv")
+print("\nOriginal Data:\n", df.head())
+
+# 1. Data Cleaning
+print("Missing Values Before:\n", df.isnull().sum())
+print("Duplicates Before:", df.duplicated().sum())
+
+df = df.drop_duplicates()
+
+# 2. Error Correcting
+for col in ["age", "trestbps", "chol", "thalach"]:
+    print("Invalid Values in", col, ":", (df[col] <= 0).sum())
+    df.loc[df[col] <= 0, col] = float("nan")
+
+df = df.dropna(subset=["target"])
+df = df.fillna(df.median())
+
+print("Missing Values After:\n", df.isnull().sum())
+print("Duplicates After:", df.duplicated().sum())
+
+# 3. Data Integration
+df1 = df[["age", "sex", "trestbps", "chol"]]
+df2 = df[["thalach", "oldpeak", "target"]]
+
+df = pd.merge(df1, df2, left_index=True, right_index=True)
+
+print("Integrated Data:\n", df.head())
+print("Integrated Shape:", df.shape)
+
+# Separate input and target
+X = df.drop(columns=["target"])
+y = df["target"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4. Data Transformation
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+print("Transformed Data:\n", X_train[:5])
+
+# 5. Data Model Building
+model = LogisticRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print("Training Size:", X_train.shape)
+print("Testing Size:", X_test.shape)
+print("Accuracy:", accuracy_score(y_test, y_pred))
