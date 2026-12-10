@@ -1,0 +1,50 @@
+import pandas as pd
+
+df = pd.read_csv("Facebook Metrics of Cosmetic Brand.csv")
+
+print("Original Data:")
+print(df.head())
+
+print("\n--- Subsetting ---")
+
+print(df[['Type', 'Category', 'like', 'share']].head())
+
+print(df[df['like'] > 100].head())
+
+print(df.loc[0:4, ['Type', 'like']])
+print(df.iloc[0:5, 0:4])
+
+print("\n--- Merging ---")
+
+df1 = df[['Unnamed: 0', 'Type']]
+df2 = df[['Unnamed: 0', 'like', 'share']]
+
+merged = pd.merge(df1, df2, on='Unnamed: 0')
+print(merged.head())
+
+print("\n--- Sorting ---")
+
+sorted_df = df.sort_values(by='Total Interactions', ascending=False)
+print(sorted_df.head())
+
+print("\n--- Transposing ---")
+transposed_df = df.head(5).transpose()
+print(transposed_df)
+
+print("\n--- Reshaping ---")
+
+pivot = pd.pivot_table(
+    df,
+    values='Total Interactions',
+    index='Type',
+    columns='Category',
+    aggfunc='mean'
+)
+print(pivot)
+
+melted = pd.melt(
+    df[['Type', 'like', 'share']].head(5),
+    id_vars='Type',
+    value_vars=['like', 'share']
+)
+print(melted)
